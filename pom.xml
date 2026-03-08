@@ -12,6 +12,7 @@
     <description>Credit Card Origination System - PILOT framework based microservices</description>
 
     <modules>
+        <module>cc-prove-service</module>
         <module>cc-kyc-service</module>
         <module>cc-fraud-detection-service</module>
         <module>cc-credit-decisioning-service</module>
@@ -30,7 +31,7 @@
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <spring-boot.version>2.5.14</spring-boot.version>
         <pilot.version>0.0.1.BUILD-SNAPSHOT</pilot.version>
-        <lombok.version>1.18.20</lombok.version>
+        <lombok.version>1.18.30</lombok.version>
         <drools.version>7.59.0.Final</drools.version>
     </properties>
 

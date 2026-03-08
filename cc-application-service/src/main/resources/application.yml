@@ -105,6 +105,11 @@ rest:
       method: POST
       contentType: application/json
       responseType: me.anichakra.poc.creditcard.application.domain.BalanceTransferResult
+    - name: cc-prove
+      url: http://${PROVE_SERVICE_HOST:localhost}:8108/cc-prove-service/1.0/prove-prefill
+      method: POST
+      contentType: application/json
+      responseType: me.anichakra.poc.creditcard.application.domain.ProvePrefillResult
 
 message:
   exceptions:
