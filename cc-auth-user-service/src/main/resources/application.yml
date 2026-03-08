@@ -1,0 +1,74 @@
+server:
+  port: ${PORT:8106}
+
+spring:
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    generate-ddl: true
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        jdbc:
+          lob.non_contextual_creation: true
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}/creditcard_auth_user
+    username: ${POSTGRES_USER:creditcard}
+    password: ${POSTGRES_PASSWORD:creditcard123}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connectionTimeout: 30000
+      idleTimeout: 600000
+      maxLifetime: 1800000
+
+instrumentation:
+  name: cc-auth-user-service
+  version: 1.0
+  environment: DEV
+  remote-address-header: X-Forwarded-For
+  user-header: X-USER
+  enabled: true
+  instance-id: 7
+  start-time: 01-Jan-2024
+  ignore-duration-in-millis: 20
+  handlers:
+    log:
+      layers:
+        - FILTER
+        - CONTROLLER
+        - SERVICE
+        - REPOSITORY
+      event-names: all
+      ignore-parameters: false
+      ignore-outcome: true
+      ignore-exception-stack: false
+      limited: false
+    new-relic:
+      event-names: none
+    aws-sns:
+      event-names: none
+    tracing:
+      event-names: tracing
+      metrics:
+        - NAME
+        - VERSION
+        - INSTANCE_ID
+        - TRACE_ID
+        - ENVIRONMENT
+        - CORRELATION_ID
+        - USER_ID
+        - LOCAL_ADDRESS
+        - REMOTE_ADDRESS
+        - URI
+
+message:
+  exceptions:
+    - name: java.lang.RuntimeException
+      code: auth.user.error
+      http-status: BAD_REQUEST
+      template: ${message}
+    - name: java.lang.Exception
+      code: exception.unknown
+      http-status: INTERNAL_SERVER_ERROR
+      template: Unknown System Exception

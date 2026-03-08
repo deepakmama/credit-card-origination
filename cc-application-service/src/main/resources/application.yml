@@ -1,0 +1,118 @@
+server:
+  port: ${PORT:8100}
+
+spring:
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    generate-ddl: true
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        jdbc:
+          lob.non_contextual_creation: true
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}/creditcard_application
+    username: ${POSTGRES_USER:creditcard}
+    password: ${POSTGRES_PASSWORD:creditcard123}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connectionTimeout: 30000
+      idleTimeout: 600000
+      maxLifetime: 1800000
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+instrumentation:
+  name: cc-application-service
+  version: 1.0
+  environment: DEV
+  remote-address-header: X-Forwarded-For
+  user-header: X-USER
+  enabled: true
+  instance-id: 1
+  start-time: 01-Jan-2024
+  ignore-duration-in-millis: 20
+  handlers:
+    log:
+      layers:
+        - FILTER
+        - CONTROLLER
+        - SERVICE
+        - REPOSITORY
+      event-names: all
+      ignore-parameters: false
+      ignore-outcome: true
+      ignore-exception-stack: false
+      limited: false
+    new-relic:
+      event-names: none
+    aws-sns:
+      event-names: none
+    tracing:
+      event-names: tracing
+      metrics:
+        - NAME
+        - VERSION
+        - INSTANCE_ID
+        - TRACE_ID
+        - ENVIRONMENT
+        - CORRELATION_ID
+        - USER_ID
+        - LOCAL_ADDRESS
+        - REMOTE_ADDRESS
+        - URI
+
+rest:
+  impl-class: me.anichakra.poc.pilot.framework.instrumentation.impl.RestTemplateImpl
+  consumers:
+    - name: cc-kyc
+      url: http://${KYC_SERVICE_HOST:localhost}:8101/cc-kyc-service/1.0/kyc
+      method: POST
+      contentType: application/json
+      responseType: me.anichakra.poc.creditcard.application.domain.KycResult
+    - name: cc-fraud
+      url: http://${FRAUD_SERVICE_HOST:localhost}:8102/cc-fraud-detection-service/1.0/fraud-result
+      method: POST
+      contentType: application/json
+      responseType: me.anichakra.poc.creditcard.application.domain.FraudResult
+    - name: cc-credit-decision
+      url: http://${CREDIT_SERVICE_HOST:localhost}:8103/cc-credit-decisioning-service/1.0/credit-decision
+      method: POST
+      contentType: application/json
+      responseType: me.anichakra.poc.creditcard.application.domain.CreditDecision
+    - name: cc-income-verification
+      url: http://${INCOME_SERVICE_HOST:localhost}:8104/cc-income-verification-service/1.0/income-verification
+      method: POST
+      contentType: application/json
+      responseType: me.anichakra.poc.creditcard.application.domain.IncomeVerificationResult
+    - name: cc-card-issuance
+      url: http://${ISSUANCE_SERVICE_HOST:localhost}:8105/cc-card-issuance-service/1.0/issued-card
+      method: POST
+      contentType: application/json
+      responseType: me.anichakra.poc.creditcard.application.domain.IssuedCard
+    - name: cc-auth-user
+      url: http://${AUTH_USER_SERVICE_HOST:localhost}:8106/cc-auth-user-service/1.0/auth-user
+      method: POST
+      contentType: application/json
+      responseType: me.anichakra.poc.creditcard.application.domain.AuthUserResult
+    - name: cc-balance-transfer
+      url: http://${BALANCE_TRANSFER_SERVICE_HOST:localhost}:8107/cc-balance-transfer-service/1.0/balance-transfer
+      method: POST
+      contentType: application/json
+      responseType: me.anichakra.poc.creditcard.application.domain.BalanceTransferResult
+
+message:
+  exceptions:
+    - name: java.lang.RuntimeException
+      code: card.application.error
+      http-status: BAD_REQUEST
+      template: ${message}
+    - name: java.lang.Exception
+      code: exception.unknown
+      http-status: INTERNAL_SERVER_ERROR
+      template: Unknown System Exception

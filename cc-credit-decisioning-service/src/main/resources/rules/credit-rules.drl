@@ -1,0 +1,172 @@
+package me.anichakra.poc.creditcard.credit.rules;
+
+import me.anichakra.poc.creditcard.credit.domain.CreditDecisionFact;
+import java.math.BigDecimal;
+
+dialect "java"
+
+// ============================================================
+// CASH_BACK card rules (min score 680, limit $1K–$10K, APR 18–24%)
+// ============================================================
+
+rule "CashBack - Deny Score Below 680"
+    salience 30
+    when
+        $f : CreditDecisionFact(cardType == "CASH_BACK", creditScore < 680, decisionType == null)
+    then
+        $f.setDecisionType("DENIED");
+        $f.setDecisionReason("Credit score " + $f.getCreditScore() + " below minimum 680 for Cash Back card");
+        update($f);
+end
+
+rule "CashBack - Deny High DTI"
+    salience 30
+    when
+        $f : CreditDecisionFact(cardType == "CASH_BACK", dti != null, dti.compareTo(new BigDecimal("50")) > 0, decisionType == null)
+    then
+        $f.setDecisionType("DENIED");
+        $f.setDecisionReason("DTI ratio " + $f.getDti() + "% exceeds maximum of 50% for Cash Back card");
+        update($f);
+end
+
+rule "CashBack - Manual Review Borderline"
+    salience 20
+    when
+        $f : CreditDecisionFact(cardType == "CASH_BACK", creditScore >= 680, creditScore < 700, dti != null, dti.compareTo(new BigDecimal("43")) > 0, decisionType == null)
+    then
+        $f.setDecisionType("MANUAL_REVIEW");
+        $f.setDecisionReason("Borderline credit profile for Cash Back card - manual review required");
+        update($f);
+end
+
+rule "CashBack - Approve Good Credit"
+    salience 10
+    when
+        $f : CreditDecisionFact(cardType == "CASH_BACK", creditScore >= 680, dti != null, dti.compareTo(new BigDecimal("43")) <= 0, decisionType == null)
+    then
+        $f.setDecisionType("APPROVED");
+        $f.setDecisionReason("Approved for Cash Back card");
+        update($f);
+end
+
+rule "CashBack - Credit Limit Excellent"
+    salience 5
+    when
+        $f : CreditDecisionFact(cardType == "CASH_BACK", creditScore >= 750, decisionType == "APPROVED", approvedCreditLimit == null)
+    then
+        $f.setApprovedCreditLimit(new BigDecimal("10000"));
+        $f.setApr(new BigDecimal("18.99"));
+        update($f);
+end
+
+rule "CashBack - Credit Limit Good"
+    salience 5
+    when
+        $f : CreditDecisionFact(cardType == "CASH_BACK", creditScore >= 700, creditScore < 750, decisionType == "APPROVED", approvedCreditLimit == null)
+    then
+        $f.setApprovedCreditLimit(new BigDecimal("5000"));
+        $f.setApr(new BigDecimal("21.99"));
+        update($f);
+end
+
+rule "CashBack - Credit Limit Minimum"
+    salience 5
+    when
+        $f : CreditDecisionFact(cardType == "CASH_BACK", creditScore >= 680, creditScore < 700, decisionType == "APPROVED", approvedCreditLimit == null)
+    then
+        $f.setApprovedCreditLimit(new BigDecimal("1000"));
+        $f.setApr(new BigDecimal("23.99"));
+        update($f);
+end
+
+// ============================================================
+// BALANCE_TRANSFER card rules (min score 720, limit $2K–$15K, APR 0% intro / 19–25% ongoing)
+// ============================================================
+
+rule "BalanceTransfer - Deny Score Below 720"
+    salience 30
+    when
+        $f : CreditDecisionFact(cardType == "BALANCE_TRANSFER", creditScore < 720, decisionType == null)
+    then
+        $f.setDecisionType("DENIED");
+        $f.setDecisionReason("Credit score " + $f.getCreditScore() + " below minimum 720 for Balance Transfer card");
+        update($f);
+end
+
+rule "BalanceTransfer - Deny High DTI"
+    salience 30
+    when
+        $f : CreditDecisionFact(cardType == "BALANCE_TRANSFER", dti != null, dti.compareTo(new BigDecimal("45")) > 0, decisionType == null)
+    then
+        $f.setDecisionType("DENIED");
+        $f.setDecisionReason("DTI ratio " + $f.getDti() + "% exceeds maximum of 45% for Balance Transfer card");
+        update($f);
+end
+
+rule "BalanceTransfer - Approve"
+    salience 10
+    when
+        $f : CreditDecisionFact(cardType == "BALANCE_TRANSFER", creditScore >= 720, dti != null, dti.compareTo(new BigDecimal("45")) <= 0, decisionType == null)
+    then
+        $f.setDecisionType("APPROVED");
+        $f.setDecisionReason("Approved for Balance Transfer card with 0% intro APR period");
+        update($f);
+end
+
+rule "BalanceTransfer - Limit Excellent"
+    salience 5
+    when
+        $f : CreditDecisionFact(cardType == "BALANCE_TRANSFER", creditScore >= 780, decisionType == "APPROVED", approvedCreditLimit == null)
+    then
+        $f.setApprovedCreditLimit(new BigDecimal("15000"));
+        $f.setApr(new BigDecimal("19.99"));
+        update($f);
+end
+
+rule "BalanceTransfer - Limit Good"
+    salience 5
+    when
+        $f : CreditDecisionFact(cardType == "BALANCE_TRANSFER", creditScore >= 720, creditScore < 780, decisionType == "APPROVED", approvedCreditLimit == null)
+    then
+        $f.setApprovedCreditLimit(new BigDecimal("5000"));
+        $f.setApr(new BigDecimal("24.99"));
+        update($f);
+end
+
+// ============================================================
+// NEW_TO_CREDIT card rules (no min score, limit $300–$1K, APR 24–29%)
+// ============================================================
+
+rule "NewToCredit - Deny Very High DTI"
+    salience 30
+    when
+        $f : CreditDecisionFact(cardType == "NEW_TO_CREDIT", dti != null, dti.compareTo(new BigDecimal("60")) > 0, decisionType == null)
+    then
+        $f.setDecisionType("DENIED");
+        $f.setDecisionReason("DTI ratio " + $f.getDti() + "% exceeds maximum of 60% for New to Credit card");
+        update($f);
+end
+
+rule "NewToCredit - Approve With Deposit (score < 600)"
+    salience 10
+    when
+        $f : CreditDecisionFact(cardType == "NEW_TO_CREDIT", creditScore < 600, dti != null, dti.compareTo(new BigDecimal("60")) <= 0, decisionType == null)
+    then
+        $f.setDecisionType("APPROVED");
+        $f.setDecisionReason("Approved as secured card - security deposit required (score below 600)");
+        $f.setApprovedCreditLimit(new BigDecimal("300"));
+        $f.setApr(new BigDecimal("28.99"));
+        update($f);
+end
+
+rule "NewToCredit - Approve Standard"
+    salience 10
+    when
+        $f : CreditDecisionFact(cardType == "NEW_TO_CREDIT", creditScore >= 600, dti != null, dti.compareTo(new BigDecimal("60")) <= 0, decisionType == null)
+    then
+        $f.setDecisionType("APPROVED");
+        $f.setDecisionReason("Approved for New to Credit starter card");
+        $f.setApprovedCreditLimit(new BigDecimal("500"));
+        $f.setApr(new BigDecimal("25.99"));
+        update($f);
+end
