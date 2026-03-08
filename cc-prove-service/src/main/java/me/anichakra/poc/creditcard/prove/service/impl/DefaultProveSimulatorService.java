@@ -10,7 +10,8 @@ import java.util.Map;
 @Service
 public class DefaultProveSimulatorService implements ProveSimulatorService {
 
-    private static final Map<String, ProveVerification> PHONE_IDENTITY_MAP = new HashMap<>();
+    // Key: "phone:ssn4"
+    private static final Map<String, ProveVerification> IDENTITY_MAP = new HashMap<>();
 
     static {
         ProveVerification alice = new ProveVerification();
@@ -22,7 +23,7 @@ public class DefaultProveSimulatorService implements ProveSimulatorService {
         alice.setAddress("12 Beacon St, Boston, MA 02108");
         alice.setEmail("alice.johnson@example.com");
         alice.setVerificationStatus("VERIFIED");
-        PHONE_IDENTITY_MAP.put("617-555-0001", alice);
+        IDENTITY_MAP.put("617-555-0001:6789", alice);
 
         ProveVerification robert = new ProveVerification();
         robert.setPhone("617-555-0002");
@@ -33,7 +34,7 @@ public class DefaultProveSimulatorService implements ProveSimulatorService {
         robert.setAddress("88 Newbury St, Boston, MA 02116");
         robert.setEmail("robert.chen@example.com");
         robert.setVerificationStatus("VERIFIED");
-        PHONE_IDENTITY_MAP.put("617-555-0002", robert);
+        IDENTITY_MAP.put("617-555-0002:3333", robert);
 
         ProveVerification maria = new ProveVerification();
         maria.setPhone("617-555-0003");
@@ -44,7 +45,7 @@ public class DefaultProveSimulatorService implements ProveSimulatorService {
         maria.setAddress("45 Commonwealth Ave, Boston, MA 02116");
         maria.setEmail("maria.garcia@example.com");
         maria.setVerificationStatus("VERIFIED");
-        PHONE_IDENTITY_MAP.put("617-555-0003", maria);
+        IDENTITY_MAP.put("617-555-0003:5555", maria);
 
         ProveVerification james = new ProveVerification();
         james.setPhone("617-555-0004");
@@ -55,13 +56,14 @@ public class DefaultProveSimulatorService implements ProveSimulatorService {
         james.setAddress("200 State St, Boston, MA 02109");
         james.setEmail("james.park@example.com");
         james.setVerificationStatus("VERIFIED");
-        PHONE_IDENTITY_MAP.put("617-555-0004", james);
+        IDENTITY_MAP.put("617-555-0004:4444", james);
     }
 
     @Override
-    public ProveVerification lookupByPhone(String phone) {
-        if (PHONE_IDENTITY_MAP.containsKey(phone)) {
-            return PHONE_IDENTITY_MAP.get(phone);
+    public ProveVerification lookupByPhoneAndSsn4(String phone, String ssn4) {
+        String key = phone + ":" + ssn4;
+        if (IDENTITY_MAP.containsKey(key)) {
+            return IDENTITY_MAP.get(key);
         }
         ProveVerification notFound = new ProveVerification();
         notFound.setPhone(phone);

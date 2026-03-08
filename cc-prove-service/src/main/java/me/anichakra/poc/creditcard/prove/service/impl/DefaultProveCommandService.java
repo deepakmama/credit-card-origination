@@ -20,8 +20,7 @@ public class DefaultProveCommandService implements ProveCommandService {
 
     @Override
     public ProveVerification prefill(PhoneInput input) {
-        String phone = input.getPhone();
-        ProveVerification verification = proveSimulatorService.lookupByPhone(phone);
+        ProveVerification verification = proveSimulatorService.lookupByPhoneAndSsn4(input.getPhone(), input.getSsn4());
         return proveVerificationRepository.saveAndFlush(verification);
     }
 }
