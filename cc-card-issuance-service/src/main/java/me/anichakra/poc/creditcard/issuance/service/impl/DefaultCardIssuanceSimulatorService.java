@@ -8,8 +8,15 @@ public class DefaultCardIssuanceSimulatorService implements CardIssuanceSimulato
 
     @Override
     public String generateMaskedCardNumber(String applicationId) {
-        // Generate deterministic last 4 digits from applicationId hash
         int hash = Math.abs(applicationId.hashCode());
+        int last4 = hash % 10000;
+        return String.format("XXXX-XXXX-XXXX-%04d", last4);
+    }
+
+    @Override
+    public String generateVirtualCardNumber(String applicationId) {
+        // Use a different multiplier so the virtual number is distinct from the physical card number
+        int hash = Math.abs(applicationId.hashCode() * 31 + 17);
         int last4 = hash % 10000;
         return String.format("XXXX-XXXX-XXXX-%04d", last4);
     }

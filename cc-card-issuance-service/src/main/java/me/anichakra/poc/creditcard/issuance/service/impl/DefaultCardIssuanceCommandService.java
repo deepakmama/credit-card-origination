@@ -25,6 +25,7 @@ public class DefaultCardIssuanceCommandService implements CardIssuanceCommandSer
         IssuedCard card = new IssuedCard();
         card.setApplicationId(input.getApplicationId());
         card.setCardAccountNumber(cardIssuanceSimulatorService.generateMaskedCardNumber(appId));
+        card.setVirtualCardNumber(cardIssuanceSimulatorService.generateVirtualCardNumber(appId));
         card.setCreditLimit(input.getApprovedCreditLimit());
         card.setApr(input.getApr());
         card.setCardType(input.getCardType());

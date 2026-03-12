@@ -14,6 +14,7 @@ public class IssuedCard {
     private UUID id;
     private UUID applicationId;
     private String cardAccountNumber;
+    private String virtualCardNumber;
     private BigDecimal creditLimit;
     private BigDecimal apr;
     private String cardType;

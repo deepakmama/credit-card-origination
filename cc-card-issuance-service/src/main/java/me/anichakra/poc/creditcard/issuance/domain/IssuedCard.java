@@ -25,6 +25,8 @@ public class IssuedCard {
     @Column(unique = true)
     private String cardAccountNumber;   // masked: XXXX-XXXX-XXXX-NNNN
 
+    private String virtualCardNumber;   // virtual: XXXX-XXXX-XXXX-VVVV
+
     private BigDecimal creditLimit;
 
     private BigDecimal apr;

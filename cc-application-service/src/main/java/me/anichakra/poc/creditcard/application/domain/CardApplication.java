@@ -67,10 +67,12 @@ public class CardApplication {
     // Issued card
     private String issuedCardId;
     private String maskedCardNumber;
+    private String virtualCardNumber;
     private BigDecimal creditLimit;
     private BigDecimal finalApr;
     private String cardNetwork;
     private String activationStatus;
+    private LocalDateTime activatedAt;
 
     // Auth User (from cc-auth-user-service)
     private String authUserId;
@@ -83,6 +85,14 @@ public class CardApplication {
     private String balanceTransferReferenceNumber;
     private String balanceTransferStatus;
     private Integer balanceTransferEstimatedDays;
+
+    // A/B Testing
+    private UUID abTestExperimentId;
+    private UUID abTestVariantId;
+
+    // Paperless enrollment
+    private Boolean paperlessEnrolled;
+    private LocalDateTime paperlessEnrolledAt;
 
     @PrePersist
     public void prePersist() {

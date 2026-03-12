@@ -1,6 +1,7 @@
 package me.anichakra.poc.creditcard.application.domain;
 
 public enum ApplicationStatus {
+    PRE_APPROVED,
     SUBMITTED,
     KYC_REVIEW,
     FRAUD_SCREENING,

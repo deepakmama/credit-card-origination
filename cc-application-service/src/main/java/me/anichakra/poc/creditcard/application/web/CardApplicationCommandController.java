@@ -2,6 +2,7 @@ package me.anichakra.poc.creditcard.application.web;
 
 import me.anichakra.poc.creditcard.application.domain.CardApplication;
 import me.anichakra.poc.creditcard.application.domain.ReprocessRequest;
+import me.anichakra.poc.creditcard.application.domain.SubmitPreapprovedRequest;
 import me.anichakra.poc.creditcard.application.service.PipelineOrchestrationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -28,5 +29,11 @@ public class CardApplicationCommandController {
     @ResponseBody
     public CardApplication reprocess(@PathVariable UUID id, @RequestBody ReprocessRequest request) {
         return pipelineOrchestrationService.reprocess(id, request);
+    }
+
+    @PostMapping("/{id}/submit-preapproved")
+    @ResponseBody
+    public CardApplication submitPreapproved(@PathVariable UUID id, @RequestBody SubmitPreapprovedRequest request) {
+        return pipelineOrchestrationService.submitPreapproved(id, request.getAnnualIncome(), request.getMonthlyHousingPayment());
     }
 }
