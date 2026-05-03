@@ -32,6 +32,13 @@ public class ApplicationDocument {
 
     private LocalDateTime uploadedAt;
 
+    @Column(columnDefinition = "TEXT")
+    private String extractedText;
+
+    private Double ocrConfidence;
+
+    private String ocrStatus;
+
     @PrePersist
     public void prePersist() {
         uploadedAt = LocalDateTime.now();

@@ -7,4 +7,5 @@ import java.util.UUID;
 
 public interface DocumentCommandService {
     ApplicationDocument upload(UUID applicationId, String documentType, MultipartFile file);
+    ApplicationDocument updateOcr(UUID docId, String extractedText, Double confidence, String ocrStatus);
 }

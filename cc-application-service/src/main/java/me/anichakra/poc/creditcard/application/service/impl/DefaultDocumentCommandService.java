@@ -17,6 +17,16 @@ public class DefaultDocumentCommandService implements DocumentCommandService {
     private ApplicationDocumentRepository applicationDocumentRepository;
 
     @Override
+    public ApplicationDocument updateOcr(UUID docId, String extractedText, Double confidence, String ocrStatus) {
+        ApplicationDocument doc = applicationDocumentRepository.findById(docId)
+                .orElseThrow(() -> new RuntimeException("Document not found: " + docId));
+        doc.setExtractedText(extractedText);
+        doc.setOcrConfidence(confidence);
+        doc.setOcrStatus(ocrStatus);
+        return applicationDocumentRepository.saveAndFlush(doc);
+    }
+
+    @Override
     public ApplicationDocument upload(UUID applicationId, String documentType, MultipartFile file) {
         try {
             ApplicationDocument doc = new ApplicationDocument();
