@@ -111,6 +111,14 @@ rest:
       contentType: application/json
       responseType: me.anichakra.poc.creditcard.application.domain.ProvePrefillResult
 
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+
 message:
   exceptions:
     - name: java.lang.RuntimeException
